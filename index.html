@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>i-Con TV | സമ്പൂർണ്ണ നിയമാവലി &amp; ലൈവ് ഡാഷ്‌ബോർഡ്</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Manjari:wght@400;700&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #062122;
+      --bg-card: rgba(15, 61, 62, 0.72);
+      --border-soft: rgba(94, 234, 212, 0.22);
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 15% 15%, #114b4d 0%, #072627 55%, #031516 100%);
+      color: #f8fafc;
+      font-family: 'Manjari', 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-en { font-family: 'Poppins', 'Manjari', sans-serif; }
+    .font-ar { font-family: 'Amiri', serif; }
+    .tv-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(10px);
+    }
+    .slide-enter {
+      animation: fadeSlide 0.45s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none">
+
+  <!-- TOP PROGRESS BAR -->
+  <div class="w-full h-1.5 bg-black/40 fixed top-0 left-0 z-50">
+    <div id="slide-progress" class="h-full bg-amber-400 transition-all duration-200" style="width: 0%"></div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="w-full px-4 sm:px-8 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 border-b border-teal-500/20 bg-black/20">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-800 flex items-center justify-center shadow-lg border border-teal-300/30 font-en font-extrabold text-xl text-white">
+        i
+      </div>
+      <div>
+        <div class="text-xs font-en font-bold uppercase tracking-wider text-amber-300">i-Con Smart Campus • TV Display</div>
+        <h1 class="text-lg sm:text-2xl font-bold text-white leading-tight">ഇശാഅത്തുസ്സുന്ന ദഅ്‌വ ദർസ് — സമ്പൂർണ്ണ നിയമാവലി</h1>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 sm:gap-5">
+      <div id="live-status-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-950/80 border border-teal-500/30 text-xs font-en">
+        <span id="live-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="live-status-text" class="text-teal-100 font-semibold">Live Sync Ready</span>
+      </div>
+      <div class="text-right font-en">
+        <div id="tv-clock" class="text-lg sm:text-2xl font-extrabold text-amber-300 leading-none">--:--</div>
+        <div id="tv-date" class="text-[11px] sm:text-xs text-teal-200/80 mt-0.5">---</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SLIDE STAGE -->
+  <main id="slide-stage" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center overflow-y-auto no-scrollbar">
+    <!-- Dynamic slide content rendered here -->
+  </main>
+
+  <!-- BOTTOM TV CONTROLS & SLIDE DOTS -->
+  <footer class="w-full px-4 sm:px-8 py-2.5 border-t border-teal-500/20 bg-black/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div class="flex items-center gap-2">
+      <span id="slide-badge" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-en font-extrabold">1 / 8</span>
+      <span id="slide-title-footer" class="text-teal-100 font-semibold truncate max-w-[240px] sm:max-w-md">പ്രതിമാസ അവാർഡുകൾ &amp; ആമുഖം</span>
+    </div>
+
+    <div id="slide-dots" class="flex items-center gap-1.5 flex-wrap"></div>
+
+    <div class="flex items-center gap-1.5 font-en">
+      <button id="btn-prev" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition">◀ Prev</button>
+      <button id="btn-play" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition">⏸ Pause</button>
+      <button id="btn-next" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition">Next ▶</button>
+      <select id="speed-select" aria-label="Slide interval" class="px-2 py-1.5 rounded-lg bg-teal-950 border border-teal-500/30 text-teal-100 font-bold outline-none">
+        <option value="10000">10s</option>
+        <option value="15000" selected>15s</option>
+        <option value="22000">22s</option>
+      </select>
+      <button id="btn-fs" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition">⛶ Full</button>
+    </div>
+  </footer>
+
+  <script>
+    const MAIN_API_URL = 'https://script.google.com/macros/s/AKfycbw5BMn8o3wGZniXr0EgZ1x-PbDdOUV6JAtmcWJdBumFsUDoZtmKH9xwfwqe-Vo1XG1g/exec';
+    const QUIZ_API_URL = 'https://script.google.com/macros/s/AKfycbyUSKnyokpuCE8W9P4siZMUCT5h9LpcxtQGHtSxlrAx9TXW0sen3lgHXAGOE0E5QSudLg/exec';
+
+    const STATE = {
+      slideIdx: 0,
+      playing: true,
+      intervalMs: 15000,
+      elapsedMs: 0,
+      liveLoaded: false,
+      portal: null,
+      quizHistory: []
+    };
+
+    const SLIDES = [
+      { id: 'overview', title: 'പ്രതിമാസ അവാർഡുകൾ & ലൈവ് അവലോകനം', render: renderSlideOverview },
+      { id: 'daily1', title: 'ഡെയിലി സ്റ്റാറ്റസ് & റുട്ടീൻ (ഭാഗം 1: 1–8)', render: renderSlideDaily1 },
+      { id: 'daily2', title: 'ഡെയിലി സ്റ്റാറ്റസ് (ഭാഗം 2: 9–15) & ഫൈൻ നിയമം', render: renderSlideDaily2 },
+      { id: 'merit', title: 'മെറിറ്റ് & ക്രെഡിറ്റ് പോയിന്റ് സംവിധാനങ്ങൾ', render: renderSlideMerit },
+      { id: 'bonus', title: 'ബോണസ് പോയിന്റുകളും മൈൽസ്റ്റോൺ സമ്മാനങ്ങളും', render: renderSlideBonus },
+      { id: 'demerit', title: 'ഡിമെറിറ്റ് നിയമങ്ങളും ഡാർക്ക് ലിസ്റ്റ് നിയന്ത്രണങ്ങളും', render: renderSlideDemerit },
+      { id: 'beststudent', title: 'Best Student of the Month — വെയിറ്റേജ് ഫോർമുല', render: renderSlideBestStudent },
+      { id: 'notices', title: 'പ്രധാന നോട്ടീസുകളും ലൈവ് സ്റ്റാറ്റസും', render: renderSlideNotices }
+    ];
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function curMonthStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+    }
+    function cleanDate(val) {
+      if (!val) return '';
+      const s = String(val);
+      return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : s;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hrs = now.getHours();
+      const h12 = hrs % 12 || 12;
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      document.getElementById('tv-clock').textContent = `${pad2(h12)}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} ${ampm}`;
+      document.getElementById('tv-date').textContent = now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function computeLiveAwards() {
+      if (!STATE.portal || !STATE.portal.config || !Array.isArray(STATE.portal.config.students)) return null;
+      const cfg = STATE.portal.config;
+      const students = cfg.students;
+      const curMonth = curMonthStr();
+      const dailyLogs = STATE.portal.dailyLogs || [];
+      const evals = STATE.portal.evaluations || [];
+      const projects = STATE.portal.projects || [];
+      const clubPoints = STATE.portal.clubPoints || [];
+      const comps = STATE.portal.competitions || [];
+      const bonusLogs = STATE.portal.bonusLogs || [];
+      const demeritLogs = STATE.portal.demeritLogs || [];
+      const examResults = STATE.portal.examResults || [];
+      const profiles = {};
+      (STATE.portal.profiles || []).forEach(p => { if (p.ID) profiles[p.ID] = p; });
+
+      const quizBest = {};
+      (STATE.quizHistory || []).forEach(h => {
+        if (h.mode === 'UNLOCKED' || h.mode === 'IN_PROGRESS') return;
+        const d = cleanDate(h.dateStr);
+        if (!d.startsWith(curMonth)) return;
+        const sid = String(h.studentId || '').toUpperCase();
+        const k = sid + '|' + d;
+        quizBest[k] = Math.max(quizBest[k] || 0, Number(h.score) || 0);
+      });
+      const quizMonth = {};
+      Object.keys(quizBest).forEach(k => {
+        const sid = k.split('|')[0];
+        quizMonth[sid] = (quizMonth[sid] || 0) + quizBest[k];
+      });
+
+      const habitKeys = ['tahajjud', 'duha', 'asmaulBadr', 'asmaulHusna', 'waqia', 'newspaper', 'witr', 'haddad', 'diary'];
+      const stats = students.map(st => {
+        const logs = dailyLogs.filter(l => l.StudentID === st.id && cleanDate(l.Date).startsWith(curMonth));
+        let spiritual = 0, scholar = 0, reader = 0, consistency = 0, dailyPts = 0;
+        logs.forEach(l => {
+          dailyPts += Number(l.Points) || 0;
+          let d = {};
+          try { d = JSON.parse(l.DetailsJSON || '{}'); } catch (e) {}
+          spiritual += (Number(d.quran) || 0) + Math.floor(Math.min(2500, Number(d.swalath) || 0) / 15);
+          scholar += (Number(d.muthalaa) || 0) + (Number(d.wordStudy) || 0);
+          reader += (Number(d.reading) || 0);
+          habitKeys.forEach(k => { if (d[k]) consistency += 1; });
+        });
+        const evalPts = evals.filter(e => e.StudentID === st.id && cleanDate(e.Date).startsWith(curMonth)).reduce((s, r) => s + (Number(r.Points) || 0), 0);
+        const projPts = projects.reduce((s, p) => {
+          if (!cleanDate(p.DueDate).startsWith(curMonth)) return s;
+          let done = [];
+          try { done = JSON.parse(p.CompletedByJSON || '[]'); } catch (e) {}
+          return done.includes(st.id) ? s + (Number(p.Points) || 0) : s;
+        }, 0);
+        const examPts = examResults.reduce((s, r) => {
+          if (!r.published || r.batch !== st.batch || !r.marks || r.marks[st.id] === undefined) return s;
+          if (r.publishedDate && !cleanDate(r.publishedDate).startsWith(curMonth)) return s;
+          return s + ((Number(r.marks[st.id]) || 0) / (Number(r.maxMarks) || 100)) * 100;
+        }, 0);
+        const acadPts = Math.max(0, evalPts + projPts + examPts);
+        const quizPts = Number(quizMonth[String(st.id).toUpperCase()]) || 0;
+        const clubPts = Math.max(0, clubPoints.filter(c => c.StudentID === st.id && cleanDate(c.Date).startsWith(curMonth)).reduce((s, r) => s + (Number(r.Points) || 0), 0));
+        const compPts = Math.max(0, comps.filter(c => c.StudentID === st.id && cleanDate(c.Date).startsWith(curMonth)).reduce((s, r) => s + (Number(r.Points) || 0), 0));
+        const bonusPts = Math.max(0, bonusLogs.filter(b => b.StudentID === st.id && cleanDate(b.Date).startsWith(curMonth)).reduce((s, r) => s + (Number(r.Points) || 0), 0));
+        const demeritPts = demeritLogs.filter(dm => dm.StudentID === st.id && cleanDate(dm.Date).startsWith(curMonth)).reduce((s, r) => s + (Number(r.Points) || 0), 0);
+        const photo = (profiles[st.id] && profiles[st.id].photo) || ((cfg.profiles && cfg.profiles[st.id] && cfg.profiles[st.id].photo) || '');
+        return { student: st, photo, spiritual, scholar, reader, consistency, conduct: evalPts, dailyPts, acadPts, quizPts, clubPts, compPts, bonusPts, demeritPts };
+      });
+
+      const maxD = Math.max(0, ...stats.map(s => s.dailyPts));
+      const maxA = Math.max(0, ...stats.map(s => s.acadPts));
+      const maxQ = Math.max(0, ...stats.map(s => s.quizPts));
+      const maxCl = Math.max(0, ...stats.map(s => s.clubPts));
+      const maxCp = Math.max(0, ...stats.map(s => s.compPts));
+      const maxB = Math.max(0, ...stats.map(s => s.bonusPts));
+
+      stats.forEach(s => {
+        const w = (maxD > 0 ? (s.dailyPts / maxD) * 100 : 0) * 0.25
+          + (maxA > 0 ? (s.acadPts / maxA) * 100 : 0) * 0.20
+          + (maxQ > 0 ? (s.quizPts / maxQ) * 100 : 0) * 0.15
+          + (maxCl > 0 ? (s.clubPts / maxCl) * 100 : 0) * 0.15
+          + (maxCp > 0 ? (s.compPts / maxCp) * 100 : 0) * 0.15
+          + (maxB > 0 ? (s.bonusPts / maxB) * 100 : 0) * 0.10;
+        s.allRoundScore = Math.max(0, Math.round((w - s.demeritPts * 0.5) * 10) / 10);
+      });
+
+      const qual = stats.filter(s => s.demeritPts < 20);
+      const best = [...(qual.length ? qual : stats)].sort((a, b) => b.allRoundScore - a.allRoundScore)[0];
+      const top = k => [...stats].sort((a, b) => b[k] - a[k])[0];
+
+      return [
+        { icon: '👑', title: 'Best Student of the Month', sub: '25+20+15+15+15+10% All-Rounder', winner: best, score: best ? best.allRoundScore + '%' : '—' },
+        { icon: '🕌', title: 'Spiritual Star', sub: 'ഖുർആൻ + സ്വലാത്ത്', winner: top('spiritual'), score: top('spiritual') ? top('spiritual').spiritual + ' pts' : '—' },
+        { icon: '📖', title: 'Scholar of the Month', sub: 'മുത്വാലഅ + പദപഠനം', winner: top('scholar'), score: top('scholar') ? top('scholar').scholar + ' pts' : '—' },
+        { icon: '📚', title: 'Star Reader', sub: 'അധിക വായന (Extra Reading)', winner: top('reader'), score: top('reader') ? top('reader').reader + ' pgs' : '—' },
+        { icon: '⏰', title: 'Consistency Champion', sub: '9 ദിനചര്യകൾ & അദ്കാറുകൾ', winner: top('consistency'), score: top('consistency') ? top('consistency').consistency + ' ticks' : '—' },
+        { icon: '🌟', title: 'Best Conduct', sub: 'സ്വഭാവം & ഉസ്താദ് ഇവാലുവേഷൻ', winner: top('conduct'), score: top('conduct') ? top('conduct').conduct + ' pts' : '—' }
+      ];
+    }
+
+    function renderSlideOverview() {
+      const awards = computeLiveAwards();
+      const cards = awards || [
+        { icon: '👑', title: 'Best Student of the Month', sub: '25% Daily + 20% Acad + 15% Quiz + 15% Club + 15% Comp + 10% Bonus', score: 'All-Rounder' },
+        { icon: '🕌', title: 'Spiritual Star', sub: 'ഏറ്റവും കൂടുതൽ ഖുർആൻ പാരായണം + സ്വലാത്ത്', score: 'Spiritual' },
+        { icon: '📖', title: 'Scholar of the Month', sub: 'മുത്വാലഅ പേജുകൾ + പദപഠനം (Word Study)', score: 'Academic' },
+        { icon: '📚', title: 'Star Reader', sub: 'ഏറ്റവും കൂടുതൽ അധിക വായന (Extra Reading)', score: 'Reading' },
+        { icon: '⏰', title: 'Consistency Champion', sub: '9 ദിനചര്യകൾ & അദ്കാറുകൾ കൃത്യനിഷ്ഠയോടെ', score: 'Habits' },
+        { icon: '🌟', title: 'Best Conduct', sub: 'ഉസ്താദുമാർ നൽകുന്ന ക്ലാസ്സ് & സ്വഭാവ മൂല്യനിർണ്ണയം', score: 'Conduct' }
+      ];
+      return `
+        <div class="space-y-5 slide-enter">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-en font-bold uppercase tracking-wider">Monthly Excellence &amp; Portal Guide</span>
+              <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">പ്രതിമാസ അവാർഡുകൾ &amp; വിദ്യാർത്ഥി മൂല്യനിർണ്ണയം</h2>
+            </div>
+            <div class="text-xs sm:text-sm text-teal-200 bg-teal-950/70 border border-teal-500/30 rounded-xl px-4 py-2">
+              ${awards ? '🟢 തത്സമയ പോർട്ടൽ റാങ്കിംഗ് (' + curMonthStr() + ')' : '📘 8 സ്ലൈഡുകളിലായി സമ്പൂർണ്ണ നിയമാവലി പ്രദർശനം'}
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${cards.map((c, idx) => `
+              <div class="tv-card rounded-2xl p-5 flex flex-col justify-between gap-3 ${idx === 0 ? 'border-amber-400/60 bg-gradient-to-br from-teal-900/90 to-amber-900/30' : ''}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-3xl">${c.icon}</div>
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 font-en font-extrabold text-sm">${esc(c.score)}</span>
+                </div>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-bold text-white font-en">${esc(c.title)}</h3>
+                  <p class="text-xs sm:text-sm text-teal-200/90 mt-1">${esc(c.sub)}</p>
+                </div>
+                ${c.winner && c.winner.student ? `
+                  <div class="pt-3 border-t border-white/10 flex items-center gap-3">
+                    ${c.winner.photo ? `<img src="${esc(c.winner.photo)}" alt="" class="w-10 h-10 rounded-full object-cover border border-amber-300" />` : `<div class="w-10 h-10 rounded-full bg-teal-700 flex items-center justify-center font-en font-bold text-white">${esc(c.winner.student.name.charAt(0))}</div>`}
+                    <div>
+                      <div class="font-bold text-amber-200 text-base">${esc(c.winner.student.name)}</div>
+                      <div class="text-xs text-teal-200 font-en">${esc(c.winner.student.id)} • ${esc(c.winner.student.batch)}</div>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideDaily1() {
+      const items = [
+        ['1', 'തഹജ്ജുദ് നിസ്കാരം (Tahajjud Prayer)', 'ദിവസേന ടിക്ക്', '+10 പോയിന്റ്'],
+        ['2', 'ളുഹാ നിസ്കാരം (Duha Prayer)', 'ദിവസേന ടിക്ക്', '+5 പോയിന്റ്'],
+        ['3', 'ഖുർആൻ പാരായണം (Quran Pages)', 'പേജ് എണ്ണം', '1 പേജിന് +1 പോയിന്റ്'],
+        ['4', 'അസ്മാഉൽ ബദ്‌ർ (Asmaul Badr)', 'ദിവസേന ടിക്ക്', '+5 പോയിന്റ്'],
+        ['5', 'അസ്മാഉൽ ഹുസ്‌ന (Asmaul Husna)', 'ദിവസേന ടിക്ക്', '+3 പോയിന്റ്'],
+        ['6', 'സൂറത്തുൽ വാഖിഅ (Surathul Waqia)', 'ദിവസേന ടിക്ക്', '+3 പോയിന്റ്'],
+        ['7', 'മുത്വാലഅ (Muthala\'a Pages)', 'പേജ് എണ്ണം', '1 പേജിന് +1 പോയിന്റ്'],
+        ['8', 'പദപഠനം (Word Study Count)', 'വാക്കുകളുടെ എണ്ണം', '4 വാക്കിന് +2 പോയിന്റ്']
+      ];
+      return `
+        <div class="space-y-4 slide-enter">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-teal-400/20 border border-teal-400/40 text-teal-200 text-xs font-en font-bold uppercase">Section 1 • Daily Routine Tracker (1–8)</span>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ഡെയിലി സ്റ്റാറ്റസ് &amp; റുട്ടീൻ പോയിന്റുകൾ (ഭാഗം 1)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            ${items.map(it => `
+              <div class="tv-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-en font-extrabold text-lg flex items-center justify-center shrink-0">${it[0]}</div>
+                  <div class="min-w-0">
+                    <div class="text-base sm:text-lg font-bold text-white truncate">${it[1]}</div>
+                    <div class="text-xs sm:text-sm text-teal-200/80">${it[2]}</div>
+                  </div>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-sm sm:text-base shrink-0">${it[3]}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideDaily2() {
+      const items = [
+        ['9', 'അധിക വായന (Extra Reading)', 'പേജ് എണ്ണം', '4 പേജിന് +2 പോയിന്റ്'],
+        ['10', 'പത്രവായന (Newspaper Reading)', 'ദിവസേന ടിക്ക്', '+2 പോയിന്റ്'],
+        ['11', 'സ്വലാത്ത് (Swalath Count)', 'പരമാവധി 2,500', '15 സ്വലാത്തിന് +1'],
+        ['12', 'വിത്ർ നിസ്കാരം (Witr Prayer)', 'ദിവസേന ടിക്ക്', '+2 പോയിന്റ്'],
+        ['13', 'ഹദ്ദാദ് / അദ്കാർ (Haddad / Adhkar)', 'ദിവസേന ടിക്ക്', '+2 പോയിന്റ്'],
+        ['14', 'ഡെയിലി ഡയറി എഴുത്ത് (Diary)', 'ദിവസേന ടിക്ക്', '+5 പോയിന്റ്'],
+        ['15', 'ഹൃദ്യമായ ബുർദ (Hearty Burdha)', 'സെഷൻ / എണ്ണം', 'ഒന്നിന് +5 പോയിന്റ്']
+      ];
+      return `
+        <div class="space-y-4 slide-enter">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-teal-400/20 border border-teal-400/40 text-teal-200 text-xs font-en font-bold uppercase">Section 1 • Daily Routine (9–15) &amp; Fine Rules</span>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ഡെയിലി സ്റ്റാറ്റസ് (ഭാഗം 2) &amp; ഫൈൻ നിയമം</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${items.map(it => `
+              <div class="tv-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-en font-extrabold text-base flex items-center justify-center shrink-0">${it[0]}</div>
+                  <div class="min-w-0">
+                    <div class="text-base sm:text-lg font-bold text-white truncate">${it[1]}</div>
+                    <div class="text-xs text-teal-200/80">${it[2]}</div>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-sm shrink-0">${it[3]}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="rounded-2xl p-4 sm:p-5 bg-rose-950/75 border-2 border-rose-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-rose-300 font-bold text-base sm:text-lg">⚠️ ഡെയിലി സ്റ്റാറ്റസ് ഫൈൻ നിയമം (Daily Routine Fine)</div>
+              <p class="text-sm sm:text-base text-rose-100 mt-1">നിശ്ചിത ഗ്രേസ് പിരീഡിനുള്ളിൽ (സാധാരണ <b>1 ദിവസം</b>) ഡെയിലി സ്റ്റാറ്റസ് രേഖപ്പെടുത്താതിരിക്കുകയോ വൈകി രേഖപ്പെടുത്തുകയോ ചെയ്താൽ ദിവസത്തിന് <b>₹2 വീതം</b> ക്യാഷ് ഫൈൻ ബാധകമാകും.</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold shrink-0">
+              ✓ വെള്ളിയാഴ്ചയും Approved Leave-ഉം ഫൈനിൽ നിന്ന് ഒഴിവാണ്
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideMerit() {
+      const cards = [
+        { ic: '📝', t: 'ഉസ്താദ് ഇവാലുവേഷൻ (Class Evaluation)', d: 'കിതാബ് പഠനം, നോട്ട് കംപ്ലീഷൻ, സ്വഭാവം, ക്ലാസ് ഹാജർ എന്നിവയ്ക്ക് ഉസ്താദുമാർ നൽകുന്ന പോയിന്റ്.', note: 'Best Conduct അവാർഡിന് പരിഗണിക്കും' },
+        { ic: '📌', t: 'പ്രോജക്റ്റുകൾ (Projects & Assignments)', d: 'പ്രോജക്റ്റ് സബ്മിറ്റ് ചെയ്ത് ഉസ്താദ് ടിക്ക്-അപ്രൂവ് ചെയ്യുമ്പോൾ നിശ്ചയിച്ച പോയിന്റ് (+Points) ലഭിക്കും.', note: 'Due Date കഴിഞ്ഞാൽ ഡിമെറിറ്റാകും' },
+        { ic: '📊', t: 'പരീക്ഷാ ഫലം (Published Exams)', d: 'ഉസ്താദ് പ്രസിദ്ധീകരിക്കുന്ന പരീക്ഷകളിൽ ലഭിക്കുന്ന മാർക്ക് 100-ന്റെ അടിസ്ഥാനത്തിൽ ശതമാനമാക്കും.', note: 'പ്രസിദ്ധീകരിച്ച മാസത്തിൽ ചേരും' },
+        { ic: '📰', t: 'ഡെയ്‌ലി ന്യൂസ്‌പേപ്പർ ക്വിസ് (Daily Quiz)', d: 'ആപ്പിലെ ലിങ്ക് വഴി ദിവസേനയുള്ള ക്വിസിൽ ഓരോ ദിവസത്തെയും ഏറ്റവും ഉയർന്ന സ്കോർ.', note: 'ക്വിസ് അപ്‌ഡേറ്റ് ഡ്യൂട്ടി വീഴ്ചയ്ക്ക് ₹5 ഫൈൻ' },
+        { ic: '🏆', t: 'ക്ലബ്ബ് & മത്സരങ്ങൾ (Clubs & Competitions)', d: 'ക്ലബ്ബ് ലീഡർമാർ നൽകുന്ന ക്ലബ്ബ് പോയിന്റുകളും, മത്സര വിജയികൾക്ക് ഉസ്താദുമാർ നൽകുന്ന പോയിന്റുകളും.', note: 'മാസാന്ത്യ അവാർഡിൽ 15% വീതം' }
+      ];
+      return `
+        <div class="space-y-4 slide-enter">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-teal-400/20 border border-teal-400/40 text-teal-200 text-xs font-en font-bold uppercase">Section 2 • Merit &amp; Credit Systems</span>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">മെറിറ്റ് &amp; ക്രെഡിറ്റ് പോയിന്റ് സംവിധാനങ്ങൾ</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${cards.map(c => `
+              <div class="tv-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="text-3xl mb-2">${c.ic}</div>
+                  <h3 class="text-lg sm:text-xl font-bold text-white">${c.t}</h3>
+                  <p class="text-sm text-teal-100/90 mt-1.5 leading-relaxed">${c.d}</p>
+                </div>
+                <div class="pt-2 border-t border-white/10 text-xs font-bold text-amber-300">${c.note}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideBonus() {
+      const tiers = [
+        ['10 pts', '₹10 ക്യാഷ് റിവാർഡ്'],
+        ['30 pts', '₹20 ക്യാഷ് റിവാർഡ്'],
+        ['40 pts', '₹30 ക്യാഷ് റിവാർഡ്'],
+        ['60 pts', '₹40 ക്യാഷ് റിവാർഡ്'],
+        ['80 pts', '₹60 ക്യാഷ് റിവാർഡ്'],
+        ['100 pts', 'ഷവർമയും കാപ്പിയും'],
+        ['150 pts', 'മർക്കസ് നോളജ് സിറ്റി സ്പെഷ്യൽ ട്രിപ്പ്']
+      ];
+      return `
+        <div class="space-y-4 slide-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-en font-bold uppercase">Section 3 • Cumulative Bonus &amp; Rewards</span>
+              <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ബോണസ് പോയിന്റുകളും മൈൽസ്റ്റോൺ സമ്മാനങ്ങളും</h2>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm">മാസാന്ത്യത്തിൽ റീസെറ്റ് ആകില്ല (Cumulative)</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="tv-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-xl font-bold text-amber-300">⚡ ഓട്ടോമാറ്റിക് &amp; മാനുവൽ ബോണസ്</h3>
+              <ul class="space-y-2 text-sm sm:text-base text-teal-50">
+                <li>• <b>ബുധനാഴ്ച പ്രോജക്റ്റ് കൃത്യനിഷ്ഠ:</b> <span class="text-emerald-300 font-bold">+3 pts</span></li>
+                <li>• <b>ലൈബ്രറി ബുക്ക് സമ്മറി അപ്രൂവൽ:</b> <span class="text-emerald-300 font-bold">+5 pts</span></li>
+                <li>• <b>ആഴ്ച ക്വിസ് 80%+ (120/150) — ഞായർ 11 PM:</b> <span class="text-emerald-300 font-bold">+5 pts</span></li>
+                <li>• <b>ക്ലബ്ബ് ലീഡർ മാസാന്ത്യ കൃത്യനിഷ്ഠ:</b> <span class="text-emerald-300 font-bold">+10 pts</span></li>
+                <li>• <b>ഉസ്താദ് മാനുവൽ ബോണസ്:</b> നിസ്കാര/തസ്ബീഹ് കൃത്യനിഷ്ഠ (+5/+3), പ്രസംഗം/വളണ്ടിയറിംഗ് (+5), അച്ചടക്കം (+3), പ്രത്യേക അഭിനന്ദനം (+10).</li>
+              </ul>
+            </div>
+            <div class="tv-card rounded-2xl p-5 space-y-3">
+              <h3 class="text-xl font-bold text-amber-300">🎁 മൈൽസ്റ്റോൺ സമ്മാനങ്ങൾ (സമ്മാനം വാങ്ങിയാലും പോയിന്റ് കുറയില്ല)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${tiers.map(t => `
+                  <div class="rounded-xl bg-black/25 border border-amber-400/30 p-3 flex items-center justify-between gap-2">
+                    <span class="font-en font-extrabold text-amber-300 text-sm">${t[0]}</span>
+                    <span class="text-xs sm:text-sm font-bold text-white text-right">${t[1]}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideDemerit() {
+      const tiers = [
+        ['20 pts', '🍵 ചായക്കടി 3 ദിവസം ഒഴിവ്', '20-ൽ എത്തിയ തീയതി മുതൽ 3 ദിവസം'],
+        ['30 pts', '📵 ഫോൺ ഉപയോഗിക്കാൻ പറ്റില്ല', 'ആ മാസം മുഴുവൻ ഫോൺ ഇഷ്യു തടയും'],
+        ['40 pts', '💻 ലാപ്ടോപ്പ് ഉപയോഗിക്കാൻ പറ്റില്ല', 'ആ മാസം മുഴുവൻ ലാപ്ടോപ്പ് തടയും'],
+        ['50 pts', '🧹 ഒരാഴ്ചത്തെ ക്ലീനിംഗ് ഡ്യൂട്ടി', '7 ദിവസം (മാസം മാറിയാലും തുടരും)'],
+        ['60 pts', '🏠 നാട്ടിൽ പോകുമ്പോൾ അര ദിവസത്തിന്റെ കുറവ്', 'അടുത്ത ലീവിൽ നിന്ന് 12 മണിക്കൂർ കുറയ്ക്കും']
+      ];
+      return `
+        <div class="space-y-4 slide-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-en font-bold uppercase">Section 4 • Demerit &amp; Dark List</span>
+              <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">ഡിമെറിറ്റ് നിയമങ്ങളും നിയന്ത്രണ ഘട്ടങ്ങളും</h2>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-bold text-xs sm:text-sm">മാസാന്ത്യം 0-ൽ നിന്ന് റീസെറ്റ് (50/60 Carry-over)</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="tv-card rounded-2xl p-5 space-y-2.5 border-rose-400/30">
+              <h3 class="text-xl font-bold text-rose-300">⚠️ ഡിമെറിറ്റ് ചേരുന്ന കാരണങ്ങൾ</h3>
+              <ul class="space-y-2 text-sm sm:text-base text-teal-50">
+                <li>• <b>പ്രോജക്റ്റ് ഡെഡ്‌ലൈൻ വീഴ്ച (ദിവസേന 11 PM):</b> Due Date കഴിഞ്ഞിട്ടും അപ്രൂവ് ആയില്ലെങ്കിൽ <b>ആ പ്രോജക്റ്റിന്റെ മുഴുവൻ പോയിന്റും</b> Demerit-ൽ ചേരും <i>(അക്കാദമിക് സ്കോറിൽ നിന്ന് കുറയ്ക്കില്ല)</i>.</li>
+                <li>• <b>ക്ലബ്ബ് ലീഡർ വീഴ്ച (ഞായർ 11 PM / മാഗസിൻ മാസാന്ത്യം):</b> <span class="text-rose-300 font-bold">+10 pts</span></li>
+                <li>• <b>ഉസ്താദ് മാനുവൽ എൻട്രി:</b> നിസ്കാരത്തിന് വൈകൽ (<span class="text-rose-300 font-bold">+2</span>), തസ്ബീഹിന് വൈകൽ (<span class="text-rose-300 font-bold">+2</span>), അസമയ ഉറക്കം (<span class="text-rose-300 font-bold">+3</span>), കസ്റ്റം (<span class="text-rose-300 font-bold">+2 to +5</span>).</li>
+              </ul>
+            </div>
+            <div class="tv-card rounded-2xl p-5 space-y-2.5 border-rose-400/30">
+              <h3 class="text-xl font-bold text-rose-300">🚫 5-ഘട്ട നിയന്ത്രണങ്ങൾ (Active Restrictions)</h3>
+              <div class="space-y-2">
+                ${tiers.map(t => `
+                  <div class="rounded-xl bg-rose-950/50 border border-rose-400/30 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-white text-sm sm:text-base">${t[1]}</div>
+                      <div class="text-xs text-rose-200/80">${t[2]}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-en font-extrabold text-xs shrink-0">${t[0]}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideBestStudent() {
+      const weights = [
+        ['1. ഡെയിലി റുട്ടീൻ (Daily Routine)', 25, 'bg-emerald-400'],
+        ['2. അക്കാദമിക്, പ്രോജക്റ്റ് & പരീക്ഷ', 20, 'bg-teal-300'],
+        ['3. ഡെയ്‌ലി ന്യൂസ്‌പേപ്പർ ക്വിസ്', 15, 'bg-amber-400'],
+        ['4. ക്ലബ്ബ് പ്രകടനം (Club Performance)', 15, 'bg-sky-400'],
+        ['5. മത്സരങ്ങൾ (Competitions)', 15, 'bg-violet-400'],
+        ['6. ബോണസ് പോയിന്റുകൾ (Bonus)', 10, 'bg-pink-400']
+      ];
+      return `
+        <div class="space-y-5 slide-enter">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-en font-bold uppercase">Section 5 • Best Student of the Month Formula</span>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">Best Student of the Month — വെയിറ്റേജ് മാനദണ്ഡം</h2>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+            <div class="lg:col-span-2 tv-card rounded-2xl p-5 space-y-3.5">
+              ${weights.map(w => `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-sm sm:text-base font-bold">
+                    <span class="text-white">${w[0]}</span>
+                    <span class="font-en text-amber-300">${w[1]}%</span>
+                  </div>
+                  <div class="w-full h-3 bg-black/40 rounded-full overflow-hidden">
+                    <div class="h-full ${w[2]} rounded-full" style="width: ${w[1] * 3.5}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="tv-card rounded-2xl p-5 border-amber-400/50 flex flex-col justify-between gap-4 bg-gradient-to-b from-teal-900/80 to-slate-900/90">
+              <div>
+                <div class="text-3xl mb-2">👑</div>
+                <h3 class="text-xl font-bold text-amber-300">ഡിമെറിറ്റ് കിഴിവ് &amp; യോഗ്യത</h3>
+                <p class="text-sm sm:text-base text-teal-100 mt-2 leading-relaxed">ആകെ 100% വെയിറ്റേജ് സ്കോറിൽ നിന്ന് <b>(ഡിമെറിറ്റ് പോയിന്റ് × 0.5)%</b> കുറച്ചാണ് അന്തിമ സ്കോർ കണക്കാക്കുന്നത്.</p>
+              </div>
+              <div class="rounded-xl bg-amber-400/20 border border-amber-400/40 p-3.5 text-sm font-bold text-amber-200">
+                ✓ ആ മാസം 20-ൽ താഴെ ഡിമെറിറ്റ് ഉള്ളവർക്കാണ് മുൻഗണന!
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideNotices() {
+      const notices = (STATE.portal && Array.isArray(STATE.portal.notices) ? STATE.portal.notices : []).slice().reverse().slice(0, 4);
+      const stCount = STATE.portal && STATE.portal.config && STATE.portal.config.students ? STATE.portal.config.students.length : 0;
+      const projCount = STATE.portal && STATE.portal.projects ? STATE.portal.projects.length : 0;
+      return `
+        <div class="space-y-4 slide-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-teal-400/20 border border-teal-400/40 text-teal-200 text-xs font-en font-bold uppercase">Live Notices &amp; Reminders</span>
+              <h2 class="text-2xl sm:text-4xl font-bold text-white mt-2">പ്രധാന അറിയിപ്പുകളും ദൈനംദിന ഓർമ്മപ്പെടുത്തലും</h2>
+            </div>
+            ${STATE.liveLoaded ? `<div class="px-4 py-2 rounded-xl bg-teal-950 border border-teal-500/30 text-xs font-en font-bold text-teal-200">Students: ${stCount} • Projects: ${projCount}</div>` : ''}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${notices.length ? notices.map(n => `
+              <div class="tv-card rounded-2xl p-5 border-amber-400/30 space-y-2">
+                <div class="flex items-center justify-between text-xs text-amber-300 font-en font-bold">
+                  <span>📢 ${esc(n.PostedBy || 'Ustad')}</span>
+                  <span>${esc(cleanDate(n.Date))}</span>
+                </div>
+                <h3 class="text-lg font-bold text-white">${esc(n.Title || 'Notice')}</h3>
+                <p class="text-sm text-teal-100/90">${esc(n.Message || n.Description || '')}</p>
+              </div>
+            `).join('') : `
+              <div class="tv-card rounded-2xl p-5 space-y-2">
+                <h3 class="text-lg font-bold text-amber-300">📱 ദിവസേന ഓർമ്മിക്കേണ്ടത്</h3>
+                <p class="text-sm sm:text-base text-teal-100">എല്ലാ ദിവസവും രാത്രി ഉറങ്ങുന്നതിന് മുൻപ് <b>Daily Routine Tracker</b>-ഉം <b>Daily Newspaper Quiz</b>-ഉം പൂർത്തിയാക്കാൻ ശ്രദ്ധിക്കുക.</p>
+              </div>
+              <div class="tv-card rounded-2xl p-5 space-y-2">
+                <h3 class="text-lg font-bold text-amber-300">⏰ രാത്രി 11:00 PM ഓട്ടോ-ചെക്ക്</h3>
+                <p class="text-sm sm:text-base text-teal-100">പ്രോജക്റ്റ് ഡെഡ്‌ലൈൻ, ഞായറാഴ്ച ക്വിസ് ബോണസ്, ക്ലബ്ബ് ലീഡർ അപ്‌ഡേറ്റുകൾ എന്നിവ രാത്രി 11 മണിക്ക് ഓട്ടോമാറ്റിക്കായി പരിശോധിക്കപ്പെടും.</p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlide() {
+      const slide = SLIDES[STATE.slideIdx];
+      document.getElementById('slide-stage').innerHTML = slide.render();
+      document.getElementById('slide-badge').textContent = `${STATE.slideIdx + 1} / ${SLIDES.length}`;
+      document.getElementById('slide-title-footer').textContent = slide.title;
+      const dots = document.getElementById('slide-dots');
+      dots.innerHTML = SLIDES.map((s, i) => `
+        <button type="button" data-idx="${i}" title="${esc(s.title)}" class="h-2.5 rounded-full transition-all ${i === STATE.slideIdx ? 'w-7 bg-amber-400' : 'w-2.5 bg-white/25 hover:bg-white/50'}"></button>
+      `).join('');
+      dots.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => goToSlide(Number(btn.dataset.idx)));
+      });
+    }
+
+    function goToSlide(idx) {
+      STATE.slideIdx = (idx + SLIDES.length) % SLIDES.length;
+      STATE.elapsedMs = 0;
+      document.getElementById('slide-progress').style.width = '0%';
+      renderSlide();
+    }
+
+    function togglePlay() {
+      STATE.playing = !STATE.playing;
+      document.getElementById('btn-play').textContent = STATE.playing ? '⏸ Pause' : '▶ Play';
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      } catch (e) {}
+    }
+
+    async function fetchLiveData() {
+      try {
+        const [resMain, resQuiz] = await Promise.all([
+          fetch(MAIN_API_URL + '?action=getAll&t=' + Date.now()).then(r => r.json()).catch(() => null),
+          fetch(QUIZ_API_URL + '?action=getState&t=' + Date.now()).then(r => r.json()).catch(() => null)
+        ]);
+        if (resMain && resMain.status === 'success' && resMain.data) {
+          STATE.portal = resMain.data;
+          STATE.liveLoaded = true;
+        }
+        if (resQuiz && resQuiz.status === 'ok' && Array.isArray(resQuiz.history)) {
+          STATE.quizHistory = resQuiz.history;
+        }
+        if (STATE.liveLoaded) {
+          document.getElementById('live-status-text').textContent = 'Live Connected';
+          if (STATE.slideIdx === 0 || STATE.slideIdx === 7) renderSlide();
+        }
+      } catch (e) {}
+    }
+
+    async function keepAwake() {
+      try {
+        if ('wakeLock' in navigator) await navigator.wakeLock.request('screen');
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => goToSlide(STATE.slideIdx - 1));
+    document.getElementById('btn-next').addEventListener('click', () => goToSlide(STATE.slideIdx + 1));
+    document.getElementById('btn-play').addEventListener('click', togglePlay);
+    document.getElementById('btn-fs').addEventListener('click', toggleFullscreen);
+    document.getElementById('speed-select').addEventListener('change', e => {
+      STATE.intervalMs = Number(e.target.value) || 15000;
+      STATE.elapsedMs = 0;
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') goToSlide(STATE.slideIdx + 1);
+      else if (e.key === 'ArrowLeft') goToSlide(STATE.slideIdx - 1);
+      else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    updateClock();
+    renderSlide();
+    fetchLiveData();
+    keepAwake();
+
+    setInterval(updateClock, 1000);
+    setInterval(() => {
+      if (!STATE.playing) return;
+      STATE.elapsedMs += 250;
+      const pct = Math.min(100, (STATE.elapsedMs / STATE.intervalMs) * 100);
+      document.getElementById('slide-progress').style.width = pct + '%';
+      if (STATE.elapsedMs >= STATE.intervalMs) goToSlide(STATE.slideIdx + 1);
+    }, 250);
+    setInterval(fetchLiveData, 120000);
+  </script>
+</body>
+</html>
